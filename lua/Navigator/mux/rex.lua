@@ -31,8 +31,11 @@ function Rex:new()
     assert(os.getenv('REX_BLOCK') ~= nil, '[Navigator] Rex is not running!')
 
     local U = require('Navigator.utils')
+    -- REX_BIN_DIR is fixed when the terminal starts, so it goes stale when the
+    -- app moves (e.g. Rex Beta.app -> Rex.app); fall back to `rex` on PATH then.
     local bin_dir = os.getenv('REX_BIN_DIR')
-    local rex = (bin_dir ~= nil and bin_dir ~= '') and vim.fn.shellescape(bin_dir .. '/rex') or 'rex'
+    local bin = (bin_dir ~= nil and bin_dir ~= '') and (bin_dir .. '/rex') or nil
+    local rex = (bin ~= nil and vim.fn.executable(bin) == 1) and vim.fn.shellescape(bin) or 'rex'
 
     ---@type Rex
     local state = {
